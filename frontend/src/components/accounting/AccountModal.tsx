@@ -175,6 +175,11 @@ export default function AccountModal({ open, editing, parent, chart, accounts, o
                 </optgroup>
               ))}
             </select>
+            {chart.every((cat) => cat.groups.length === 0) && (
+              <div style={{ fontSize: 12, color: 'oklch(0.55 0.16 25)', marginTop: 4 }}>
+                No account groups found. The groups could not be loaded, or the accounting chart has not been seeded.
+              </div>
+            )}
           </div>
         )}
 

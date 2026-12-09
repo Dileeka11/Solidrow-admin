@@ -49,19 +49,25 @@ export default function ChartOfAccountsPage() {
 
   async function load() {
     setLoading(true);
-    try {
-      const [accRes, chartRes] = await Promise.all([
-        api.get<AccountRow[]>('/accounting/accounts'),
-        api.get<ChartCategory[]>('/accounting/chart'),
-      ]);
-      setAccounts(accRes.data);
-      setChart(chartRes.data);
-    } catch {
+    // Load independently: if the accounts list fails, the group dropdown in the
+    // Add Account modal must still be populated (and vice versa).
+    const [accRes, chartRes] = await Promise.allSettled([
+      api.get<AccountRow[]>('/accounting/accounts'),
+      api.get<ChartCategory[]>('/accounting/chart'),
+    ]);
+    const errMsg = (r: PromiseRejectedResult) =>
+      (r.reason as { response?: { data?: { message?: string } } })?.response?.data?.message;
+    if (accRes.status === 'fulfilled') setAccounts(accRes.value.data);
+    else {
       setAccounts([]);
-      setChart([]);
-    } finally {
-      setLoading(false);
+      toastError(`Could not load accounts: ${errMsg(accRes) ?? 'server error'}`);
     }
+    if (chartRes.status === 'fulfilled') setChart(chartRes.value.data);
+    else {
+      setChart([]);
+      toastError(`Could not load account groups: ${errMsg(chartRes) ?? 'server error'}`);
+    }
+    setLoading(false);
   }
 
   useEffect(() => {
