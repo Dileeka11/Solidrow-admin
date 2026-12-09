@@ -14,6 +14,8 @@ class AccountGroupController extends Controller
     /** List groups joined up to their category, with account counts. */
     public function index()
     {
+        AccountGroup::ensureDefaults();
+
         return AccountGroup::query()
             ->with('category:id,code,name,normal_balance,statement_type')
             ->withCount('accounts')

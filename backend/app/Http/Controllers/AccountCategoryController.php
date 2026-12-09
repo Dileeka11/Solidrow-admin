@@ -23,6 +23,8 @@ class AccountCategoryController extends Controller
     /** Categories with their nested groups — for chart dropdowns. */
     public function chart()
     {
+        \App\Models\AccountGroup::ensureDefaults();
+
         return AccountCategory::with(['groups' => fn ($q) => $q->orderBy('code')])
             ->orderBy('code')
             ->get();
